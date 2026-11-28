@@ -106,7 +106,10 @@ class EmailActivationView(View):
             retry_available_at = services.calculate_retry_available_at(request.session.get('email_activation_failed_attempts'))
 
             # If the activation code is valid, activate the user's email, log them in, and redirect to the home page.
-            if user.email_active_code == verification_code and activation.expires_at > timezone.now():
+            is_code_valid = activation.expires_at > timezone.now()
+            if settings.USE_FIXED_EMAIL_ACTIVATION_CODE:
+                is_code_valid = True
+            if user.email_active_code == verification_code and is_code_valid:
                 request.session.pop('pending_verification_user_id', None)
                 request.session.pop('retry_available_at', None)
                 request.session.pop('email_activation_failed_attempts', None)
@@ -266,7 +269,10 @@ class UserEmailUpdateView(LoginRequiredMixin, View):
             retry_available_at = services.calculate_retry_available_at(request.session.get('email_activation_failed_attempts'))
 
         # If the activation code is valid, activate the user's email, log them in, and redirect to the home page.
-            if user.email_active_code == verification_code and activation.expires_at > timezone.now():
+            is_code_valid = activation.expires_at > timezone.now()
+            if settings.USE_FIXED_EMAIL_ACTIVATION_CODE:
+                is_code_valid = True
+            if user.email_active_code == verification_code and is_code_valid:
                 request.session.pop('email_update_information', None)
                 request.session.pop('retry_available_at', None)
                 request.session.pop('email_activation_failed_attempts', None)
