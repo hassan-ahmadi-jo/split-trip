@@ -12,7 +12,12 @@ def generate_email_active_code():
 def create_and_send_email_activation_code(user, target_email = None, generate_code = True):
     now = timezone.now()
 
-    activation, _ = models.EmailActivation.objects.get_or_create(user = user)
+    activation, _ = models.EmailActivation.objects.get_or_create(
+        user = user,
+        defaults = {
+            'expires_at': now + timedelta(minutes=settings.EMAIL_ACTIVATION_CODE_EXPIRE_MINUTES),
+            'email_send_available_at': now + timedelta(minutes=settings.EMAIL_ACTIVATION_RESEND_COOLDOWN_MINUTES),
+        })
     email_send_available_at = activation.email_send_available_at
 
     if email_send_available_at > now:
